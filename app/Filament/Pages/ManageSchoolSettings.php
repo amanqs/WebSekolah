@@ -104,6 +104,9 @@ class ManageSchoolSettings extends SettingsPage
                                         ->label('Logo Utama (Light Mode)')
                                         ->helperText('Disarankan PNG transparan atau SVG untuk navbar terang.')
                                         ->image()
+                                        ->openable()
+                                        ->downloadable()
+                                        ->maxSize(5120)
                                         ->acceptedFileTypes(['image/png', 'image/webp', 'image/svg+xml', 'image/jpeg', 'image/gif'])
                                         ->directory('branding')
                                         ->imageEditorEmptyFillColor('rgba(0, 0, 0, 0)'),
@@ -111,6 +114,9 @@ class ManageSchoolSettings extends SettingsPage
                                         ->label('Logo Dark Mode')
                                         ->helperText('Disarankan PNG transparan untuk footer navy gelap.')
                                         ->image()
+                                        ->openable()
+                                        ->downloadable()
+                                        ->maxSize(5120)
                                         ->acceptedFileTypes(['image/png', 'image/webp', 'image/svg+xml', 'image/jpeg', 'image/gif'])
                                         ->directory('branding')
                                         ->imageEditorEmptyFillColor('rgba(0, 0, 0, 0)'),
@@ -118,6 +124,9 @@ class ManageSchoolSettings extends SettingsPage
                                         ->label('Favicon (.ico / .png)')
                                         ->helperText('Icon tab browser (PNG transparan atau .ico).')
                                         ->image()
+                                        ->openable()
+                                        ->downloadable()
+                                        ->maxSize(2048)
                                         ->acceptedFileTypes(['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml', 'image/jpeg', 'image/webp'])
                                         ->directory('branding')
                                         ->imageEditorEmptyFillColor('rgba(0, 0, 0, 0)'),
