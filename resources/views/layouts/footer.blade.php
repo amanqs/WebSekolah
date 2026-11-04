@@ -154,17 +154,25 @@
 
         </div>
 
-        <!-- Bottom Copyright Line -->
-        <div class="pt-8 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-            <p>© {{ date('Y') }} <strong class="text-white font-bold">{{ $settings->school_name }}</strong>. Seluruh Hak Cipta Dilindungi.</p>
-            <p class="flex items-center gap-2">
+        <!-- Bottom Copyright Line & Developer Watermark -->
+        <div class="pt-8 border-t border-slate-900/80 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+            <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
+                <p>© {{ date('Y') }} <strong class="text-white font-bold">{{ $settings->school_name }}</strong>. Seluruh Hak Cipta Dilindungi.</p>
+                <span class="hidden sm:inline text-slate-700">•</span>
+                <p class="inline-flex items-center gap-1.5 text-slate-400">
+                    <span>Dikembangkan oleh</span>
+                    <span class="font-bold text-sky-400 hover:text-amber-300 transition">Jaladhara Digital Studio</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-950/80 text-amber-300 border border-blue-800/60 font-medium">Mentari & Bintang</span>
+                </p>
+            </div>
+            <div class="flex items-center gap-3 text-slate-400">
                 <span class="inline-flex items-center gap-1.5 text-slate-300 font-semibold">
                     <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                     Terakreditasi {{ $settings->accreditation_body ?? 'BAN-S/M' }} {{ $settings->accreditation ?? 'Unggul' }}
                 </span>
                 <span>•</span>
-                <span>Portal Resmi Sekolah</span>
-            </p>
+                <span class="text-slate-400">Portal Resmi Sekolah</span>
+            </div>
         </div>
     </div>
 </footer>

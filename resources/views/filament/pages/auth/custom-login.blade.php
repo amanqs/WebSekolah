@@ -109,6 +109,8 @@
             @else
                 <span>Sistem Terenkripsi & Terlindungi</span>
             @endif
+            <span>•</span>
+            <span class="font-sans font-bold text-slate-500 dark:text-slate-400">Jaladhara Digital Studio</span>
         </div>
     </div>
 </x-filament-panels::page.simple>
