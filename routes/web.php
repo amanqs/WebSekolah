@@ -60,3 +60,45 @@ Route::get('/ppdb/{registrationNumber}/cetak-kartu', [PpdbController::class, 'pr
 // Graduation / Kelulusan NISN Check Module
 Route::get('/kelulusan', [GraduationController::class, 'index'])->name('kelulusan.index');
 
+// Dynamic XML Sitemap for Google Search Indexing
+Route::get('/sitemap.xml', function () {
+    $posts = \App\Models\Post::published()->latest('published_at')->get();
+    $pages = \App\Models\Page::active()->get();
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>';
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+
+    $staticUrls = [
+        ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+        ['loc' => url('/berita'), 'priority' => '0.9', 'changefreq' => 'daily'],
+        ['loc' => url('/guru-staf'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+        ['loc' => url('/ekstrakurikuler'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => url('/agenda'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+        ['loc' => url('/galeri'), 'priority' => '0.7', 'changefreq' => 'weekly'],
+        ['loc' => url('/unduhan'), 'priority' => '0.7', 'changefreq' => 'weekly'],
+        ['loc' => url('/lpj'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => url('/buku-non-teks'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => url('/kontak'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+        ['loc' => url('/ppdb'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+        ['loc' => url('/kelulusan'), 'priority' => '0.8', 'changefreq' => 'monthly'],
+    ];
+
+    foreach ($staticUrls as $u) {
+        $xml .= '<url><loc>' . htmlspecialchars($u['loc']) . '</loc><priority>' . $u['priority'] . '</priority><changefreq>' . $u['changefreq'] . '</changefreq></url>';
+    }
+
+    foreach ($posts as $post) {
+        $lastmod = $post->updated_at ? $post->updated_at->toAtomString() : now()->toAtomString();
+        $xml .= '<url><loc>' . htmlspecialchars(url('/berita/' . $post->slug)) . '</loc><lastmod>' . $lastmod . '</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>';
+    }
+
+    foreach ($pages as $p) {
+        $lastmod = $p->updated_at ? $p->updated_at->toAtomString() : now()->toAtomString();
+        $xml .= '<url><loc>' . htmlspecialchars(url('/halaman/' . $p->slug)) . '</loc><lastmod>' . $lastmod . '</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>';
+    }
+
+    $xml .= '</urlset>';
+
+    return response($xml, 200, ['Content-Type' => 'application/xml']);
+})->name('sitemap');
+
