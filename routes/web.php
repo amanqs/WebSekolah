@@ -60,11 +60,6 @@ Route::get('/ppdb/{registrationNumber}/cetak-kartu', [PpdbController::class, 'pr
 // Graduation / Kelulusan NISN Check Module
 Route::get('/kelulusan', [GraduationController::class, 'index'])->name('kelulusan.index');
 
-// E-Kwitansi Digital Verification & Print Portal
-Route::get('/e-kwitansi', function () {
-    return view('pages.e-kwitansi');
-})->name('e-kwitansi');
-
 // Dynamic XML Sitemap for Google Search Indexing
 Route::get('/sitemap.xml', function () {
     $posts = \App\Models\Post::published()->latest('published_at')->get();
