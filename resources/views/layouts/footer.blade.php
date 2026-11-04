@@ -162,7 +162,6 @@
                 <p class="inline-flex items-center gap-1.5 text-slate-400">
                     <span>Dikembangkan oleh</span>
                     <span class="font-bold text-sky-400 hover:text-amber-300 transition">Jaladhara Digital Studio</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-950/80 text-amber-300 border border-blue-800/60 font-medium">Mentari & Bintang</span>
                 </p>
             </div>
             <div class="flex items-center gap-3 text-slate-400">
