@@ -26,7 +26,7 @@
             </x-filament::button>
         </x-slot>
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 mt-2">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8 mt-2">
             <!-- 1. Tulis Berita -->
             <a href="{{ \App\Filament\Resources\PostResource::getUrl('create') }}"
                class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 hover:border-blue-400 dark:hover:border-blue-500 transition text-center">
@@ -62,27 +62,55 @@
                 <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_teachers'] }} Pengajar</span>
             </a>
 
-            <!-- 4. Laporan LPJ -->
-            <a href="{{ \App\Filament\Resources\LpjResource::getUrl('index') }}"
-               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-purple-50/70 dark:hover:bg-purple-950/40 hover:border-purple-400 dark:hover:border-purple-500 transition text-center">
-                <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-600 dark:text-purple-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
-                    📑
-                </div>
-                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-purple-600 dark:group-hover:text-purple-400">Laporan LPJ</span>
-                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_lpj'] }} Laporan</span>
-            </a>
-
-            <!-- 5. Buku Non-Teks -->
+            <!-- 4. Koleksi E-Book -->
             <a href="{{ \App\Filament\Resources\BukuNonTeksResource::getUrl('index') }}"
-               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-sky-50/70 dark:hover:bg-sky-950/40 hover:border-sky-400 dark:hover:border-sky-500 transition text-center">
-                <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-teal-50/70 dark:hover:bg-teal-950/40 hover:border-teal-400 dark:hover:border-teal-500 transition text-center">
+                <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-600 dark:text-teal-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                     📚
                 </div>
-                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-sky-600 dark:group-hover:text-sky-400">Buku Non-Teks</span>
-                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_buku'] }} E-Book</span>
+                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-teal-600 dark:group-hover:text-teal-400">Koleksi E-Book</span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_buku'] }} Judul</span>
             </a>
 
-            <!-- 6. Pengaturan Sekolah -->
+            <!-- 5. Sirkulasi Peminjaman Buku -->
+            <a href="{{ \App\Filament\Resources\PeminjamanBukuResource::getUrl('index') }}"
+               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-rose-50/70 dark:hover:bg-rose-950/40 hover:border-rose-400 dark:hover:border-rose-500 transition text-center relative">
+                @if(($stats['total_pinjam_aktif'] ?? 0) > 0)
+                    <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-rose-500 text-white font-black text-[9px]">
+                        {{ $stats['total_pinjam_aktif'] }}
+                    </span>
+                @endif
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                    📖
+                </div>
+                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-rose-600 dark:group-hover:text-rose-400">Pinjam Buku</span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_pinjam_aktif'] ?? 0 }} Dipinjam</span>
+            </a>
+
+            <!-- 6. Buku Tamu Kunjungan Perpus -->
+            <a href="{{ \App\Filament\Resources\KunjunganPerpusResource::getUrl('index') }}"
+               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-sky-50/70 dark:hover:bg-sky-950/40 hover:border-sky-400 dark:hover:border-sky-500 transition text-center">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-600 dark:text-sky-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                    📋
+                </div>
+                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-sky-600 dark:group-hover:text-sky-400">Kunjungan Perpus</span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_kunjungan_hari_ini'] ?? 0 }} Hari Ini</span>
+            </a>
+
+            <!-- 7. Generator SPT & SPPD -->
+            @if(auth()->user()?->hasAnyRole(['Super Admin', 'Admin Web']))
+            <a href="{{ route('surat.index') }}"
+               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 hover:border-blue-400 dark:hover:border-blue-500 transition text-center">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                    📄
+                </div>
+                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-blue-600 dark:group-hover:text-blue-400">SPT & SPPD</span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">{{ $stats['total_surat'] ?? 0 }} Surat</span>
+            </a>
+            @endif
+
+            <!-- 8. Pengaturan Sekolah -->
+            @if(auth()->user()?->hasAnyRole(['Super Admin', 'Admin Web']))
             <a href="{{ \App\Filament\Pages\ManageSchoolSettings::getUrl() }}"
                class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 hover:border-gray-400 dark:hover:border-white/20 transition text-center">
                 <div class="w-10 h-10 rounded-xl bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
@@ -90,6 +118,17 @@
                 </div>
                 <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-primary-600 dark:group-hover:text-primary-400">Pengaturan Web</span>
                 <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Identitas & Warna</span>
+            </a>
+            @endif
+
+            <!-- 8. Pengaturan Akun (Untuk Semua Admin) -->
+            <a href="{{ \App\Filament\Pages\AccountSettings::getUrl() }}"
+               class="group flex flex-col items-center justify-center p-3.5 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50/70 dark:bg-white/5 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/40 hover:border-indigo-400 dark:hover:border-indigo-500 transition text-center">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                    👤
+                </div>
+                <span class="text-xs font-bold text-gray-900 dark:text-white mt-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Pengaturan Akun</span>
+                <span class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">Email & Password</span>
             </a>
         </div>
     </x-filament::section>

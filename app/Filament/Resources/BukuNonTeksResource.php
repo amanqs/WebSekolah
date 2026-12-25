@@ -25,17 +25,19 @@ class BukuNonTeksResource extends Resource
 {
     protected static ?string $model = BukuNonTeks::class;
 
+    protected static ?string $slug = 'ebook';
+
     protected static ?string $navigationIcon = 'heroicon-o-book-open';
 
-    protected static ?string $navigationLabel = 'Buku Non-Teks';
+    protected static ?string $navigationLabel = 'Koleksi E-Book';
 
-    protected static ?string $modelLabel = 'Buku Nonteks';
+    protected static ?string $modelLabel = 'E-Book';
 
-    protected static ?string $pluralModelLabel = 'Buku Nonteks Pelajaran';
+    protected static ?string $pluralModelLabel = 'Koleksi E-Book & Literasi';
 
     protected static ?string $navigationGroup = 'Pusat Dokumen & E-Library';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
 
     public static function canAccess(): bool
     {
@@ -46,42 +48,71 @@ class BukuNonTeksResource extends Resource
     {
         return $form
             ->schema([
-                Section::make('Informasi Buku Nonteks')->schema([
-                    TextInput::make('title')
-                        ->label('Judul Buku Nonteks')
-                        ->required()
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state)))
-                        ->placeholder('Contoh: Petualangan Sains: Menjelajahi Tata Surya'),
+                Section::make('Informasi E-Book & Koleksi Buku')->schema([
+                    Grid::make(3)->schema([
+                        TextInput::make('title')
+                            ->label('Judul E-Book / Buku')
+                            ->required()
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state)))
+                            ->placeholder('Contoh: Petualangan Sains: Menjelajahi Tata Surya')
+                            ->columnSpan(2),
+
+                        TextInput::make('kode_buku')
+                            ->label('Kode / No. Induk Buku')
+                            ->placeholder('Contoh: BK-001 / BKP-2024'),
+                    ]),
 
                     TextInput::make('slug')
                         ->label('Slug')
                         ->required(),
 
                     Grid::make(2)->schema([
-                        Select::make('category')
-                            ->label('Kategori / Klasifikasi Buku')
-                            ->options([
-                                'Buku Pengayaan Pengetahuan' => 'Buku Pengayaan Pengetahuan',
-                                'Buku Pengayaan Kepribadian' => 'Buku Pengayaan Kepribadian & Budi Pekerti',
-                                'Buku Pengayaan Keterampilan' => 'Buku Pengayaan Keterampilan & Vokasi',
-                                'Buku Cerita & Literasi Siswa' => 'Buku Cerita & Literasi Siswa',
-                                'Buku Referensi & Ensiklopedia' => 'Buku Referensi & Ensiklopedia',
-                                'Panduan Pendidik' => 'Buku Panduan Pendidik',
+                        Select::make('category_id')
+                            ->label('Kategori E-Book')
+                            ->relationship('categoryRelation', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->createOptionForm([
+                                TextInput::make('name')
+                                    ->label('Nama Kategori E-Book')
+                                    ->required()
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state))),
+                                TextInput::make('slug')
+                                    ->label('Slug URL')
+                                    ->required(),
+                                Textarea::make('description')
+                                    ->label('Deskripsi')
+                                    ->rows(2),
                             ])
-                            ->default('Buku Pengayaan Pengetahuan')
-                            ->required(),
+                            ->afterStateUpdated(function (Set $set, ?int $state) {
+                                if ($state) {
+                                    $cat = \App\Models\EbookCategory::find($state);
+                                    if ($cat) {
+                                        $set('category', $cat->name);
+                                    }
+                                }
+                            })
+                            ->live(),
 
+                        TextInput::make('category')
+                            ->label('Label Kategori (Fallback/Sinkron)')
+                            ->helperText('Otomatis terisi dari kategori pilihan atau ketik kustom')
+                            ->nullable(),
+                    ]),
+
+                    Grid::make(2)->schema([
                         TextInput::make('author')
                             ->label('Penulis / Pengarang')
                             ->placeholder('Nama penulis atau tim penyusun'),
-                    ]),
 
-                    Grid::make(3)->schema([
                         TextInput::make('publisher')
                             ->label('Penerbit')
                             ->placeholder('Nama penerbit buku'),
+                    ]),
 
+                    Grid::make(2)->schema([
                         TextInput::make('published_year')
                             ->label('Tahun Terbit')
                             ->placeholder('Contoh: 2024'),
@@ -91,19 +122,44 @@ class BukuNonTeksResource extends Resource
                             ->placeholder('978-602-xxx-xxx-x'),
                     ]),
 
+                    Grid::make(3)->schema([
+                        TextInput::make('stok')
+                            ->label('Total Eksemplar Fisik')
+                            ->numeric()
+                            ->default(1)
+                            ->required(),
+
+                        TextInput::make('stok_tersedia')
+                            ->label('Stok Siap Dipinjam')
+                            ->numeric()
+                            ->default(1)
+                            ->required(),
+
+                        TextInput::make('lokasi_rak')
+                            ->label('Lokasi Rak / Lemari')
+                            ->placeholder('Contoh: Rak A-02 / Lemari Referensi'),
+                    ]),
+
                     Grid::make(2)->schema([
                         FileUpload::make('cover_image')
                             ->label('Cover Buku (JPG / PNG / WebP)')
                             ->directory('buku-cover')
+                            ->disk('public')
+                            ->visibility('public')
                             ->image()
-                            ->imageCropAspectRatio('3:4')
+                            ->maxSize(10240)
                             ->nullable(),
 
                         FileUpload::make('file_path')
-                            ->label('Berkas E-Book (PDF)')
+                            ->label('Berkas E-Book Digital (PDF)')
                             ->directory('buku-non-teks')
+                            ->disk('public')
+                            ->visibility('public')
+                            ->acceptedFileTypes(['application/pdf', 'application/epub+zip', 'application/octet-stream'])
+                            ->maxSize(65536)
                             ->preserveFilenames()
-                            ->required(),
+                            ->helperText('Format PDF atau EPUB (Maksimal 64 MB). Kosongkan jika hanya mencatat buku fisik perpustakaan.')
+                            ->nullable(),
                     ]),
 
                     Textarea::make('synopsis')
@@ -131,6 +187,7 @@ class BukuNonTeksResource extends Resource
                     ->label('Judul Buku')
                     ->searchable()
                     ->weight('bold')
+                    ->description(fn (BukuNonTeks $record) => ($record->kode_buku ? '[' . $record->kode_buku . '] ' : '') . ($record->lokasi_rak ? 'Rak: ' . $record->lokasi_rak : ''))
                     ->wrap(),
 
                 TextColumn::make('category')
@@ -142,11 +199,19 @@ class BukuNonTeksResource extends Resource
                     ->label('Penulis')
                     ->searchable(),
 
-                TextColumn::make('download_count')
-                    ->label('Dibaca')
+                TextColumn::make('stok_tersedia')
+                    ->label('Stok Sisa')
                     ->badge()
-                    ->color('success')
+                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'danger')
+                    ->formatStateUsing(fn (BukuNonTeks $record) => $record->stok_tersedia . ' / ' . $record->stok)
                     ->sortable(),
+
+                TextColumn::make('download_count')
+                    ->label('Dibaca/Unduh')
+                    ->badge()
+                    ->color('gray')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 ToggleColumn::make('is_active')
                     ->label('Aktif'),

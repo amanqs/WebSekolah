@@ -148,7 +148,7 @@
                 </div>
                 <div>
                     <h3 class="font-display font-extrabold text-sm text-white leading-tight">Pengaturan Aksesibilitas</h3>
-                    <p class="text-[10px] text-amber-300 font-semibold mt-0.5">Ramah Disabilitas • SLB Negeri Grobogan</p>
+                    <p class="text-[10px] text-amber-300 font-semibold mt-0.5">Ramah Disabilitas • {{ $schoolSettings->school_name ?? 'Website Sekolah' }}</p>
                 </div>
             </div>
             <button @click="open = false"

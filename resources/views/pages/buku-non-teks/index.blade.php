@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Katalog Buku Nonteks Pelajaran & Literasi - ' . $settings->school_name)
+@section('title', 'Koleksi E-Book & Modul Literasi Digital - ' . $settings->school_name)
 
 @section('content')
     <!-- Banner Header -->
@@ -12,20 +12,20 @@
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 text-center">
             <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-900/70 border border-sky-400/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-3 shadow-xs">
                 <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span>Pojok Baca & Gerakan Literasi Sekolah</span>
+                <span>Pusat E-Library & Gerakan Literasi Sekolah</span>
             </span>
             <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white">
-                Buku Nonteks Pelajaran
+                Koleksi E-Book & Literasi
             </h1>
             <p class="text-slate-300 text-xs sm:text-sm max-w-2xl mx-auto font-normal mt-3 leading-relaxed">
-                Koleksi buku pengayaan pengetahuan, pembentukan kepribadian, karya sastra, serta referensi literasi digital untuk memperluas wawasan siswa dan guru {{ $settings->school_name }}.
+                Pustaka buku digital, materi pengayaan pengetahuan, karya sastra, modul keterampilan vokasi, dan panduan belajar adaptif untuk seluruh peserta didik dan dewan guru {{ $settings->school_name }}.
             </p>
 
             <!-- Quick Stats Badges -->
             <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-xs">
                 <div class="px-3.5 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 text-slate-200 flex items-center gap-2">
                     <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    <span>Koleksi: <strong class="text-white">{{ $books->total() }} Judul Buku</strong></span>
+                    <span>Koleksi: <strong class="text-white">{{ $books->total() }} E-Book</strong></span>
                 </div>
                 <div class="px-3.5 py-1.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 text-slate-200 flex items-center gap-2">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>

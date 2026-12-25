@@ -13,7 +13,9 @@ class ManageBukuNonTeks extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()->label('Tambah Buku Nonteks Baru'),
+            Actions\CreateAction::make()
+                ->label('Tambah E-Book Baru')
+                ->modalHeading('Tambah Koleksi E-Book Baru'),
         ];
     }
 }

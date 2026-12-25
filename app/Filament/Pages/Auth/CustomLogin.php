@@ -159,7 +159,7 @@ class CustomLogin extends BaseLogin
             'environment' => app()->environment(),
             'server_os' => PHP_OS_FAMILY,
             'db_driver' => config('database.default'),
-            'school_name' => app(GeneralSettings::class)->school_name ?? 'SLB Negeri Grobogan',
+            'school_name' => app(GeneralSettings::class)->school_name ?? 'Portal Sekolah',
             'logo' => app(GeneralSettings::class)->logo_light,
         ];
     }

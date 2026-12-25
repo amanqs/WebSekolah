@@ -17,6 +17,8 @@ class BukuNonTeks extends Model
     protected $fillable = [
         'title',
         'slug',
+        'kode_buku',
+        'category_id',
         'category',
         'author',
         'publisher',
@@ -27,6 +29,9 @@ class BukuNonTeks extends Model
         'file_extension',
         'file_size',
         'download_count',
+        'stok',
+        'stok_tersedia',
+        'lokasi_rak',
         'synopsis',
         'is_active',
     ];
@@ -35,14 +40,52 @@ class BukuNonTeks extends Model
         'is_active' => 'boolean',
         'download_count' => 'integer',
         'file_size' => 'integer',
+        'stok' => 'integer',
+        'stok_tersedia' => 'integer',
     ];
+
+    public function peminjamans(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(PeminjamanBuku::class, 'buku_id');
+    }
+
+    public function categoryRelation(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(EbookCategory::class, 'category_id');
+    }
 
     public static function boot(): void
     {
         parent::boot();
-        static::creating(function ($item) {
+
+        static::saving(function ($item) {
             if (empty($item->slug)) {
                 $item->slug = Str::slug($item->title) . '-' . Str::random(5);
+            }
+
+            // Sync category string from relation if empty
+            if (!empty($item->category_id) && empty($item->category)) {
+                $cat = EbookCategory::find($item->category_id);
+                if ($cat) {
+                    $item->category = $cat->name;
+                }
+            }
+
+            // Extract file metadata if file_path is uploaded
+            if (!empty($item->file_path)) {
+                $item->file_extension = strtolower(pathinfo($item->file_path, PATHINFO_EXTENSION)) ?: 'pdf';
+                try {
+                    if (Storage::disk('public')->exists($item->file_path)) {
+                        $item->file_size = Storage::disk('public')->size($item->file_path);
+                    }
+                } catch (\Throwable $e) {}
+            } else {
+                if (empty($item->file_extension)) {
+                    $item->file_extension = 'pdf';
+                }
+                if (empty($item->file_size)) {
+                    $item->file_size = 0;
+                }
             }
         });
     }

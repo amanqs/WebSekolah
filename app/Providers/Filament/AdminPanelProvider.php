@@ -7,6 +7,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -44,7 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(function () {
                 $settings = app(\App\Settings\GeneralSettings::class);
                 $logo = $settings->logo_light ? asset('storage/' . $settings->logo_light) : null;
-                $name = e($settings->school_name ?? 'SLB Negeri Grobogan');
+                $name = e($settings->school_name ?? 'Portal Sekolah');
 
                 if ($logo) {
                     return new \Illuminate\Support\HtmlString(
@@ -60,7 +61,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkModeBrandLogo(function () {
                 $settings = app(\App\Settings\GeneralSettings::class);
                 $logo = ($settings->logo_dark ?? $settings->logo_light) ? asset('storage/' . ($settings->logo_dark ?? $settings->logo_light)) : null;
-                $name = e($settings->school_name ?? 'SLB Negeri Grobogan');
+                $name = e($settings->school_name ?? 'Portal Sekolah');
 
                 if ($logo) {
                     return new \Illuminate\Support\HtmlString(
@@ -77,6 +78,10 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(fn () => app(\App\Settings\GeneralSettings::class)->favicon ? asset('storage/' . app(\App\Settings\GeneralSettings::class)->favicon) : null)
             ->userMenuItems([
                 MenuItem::make()
+                    ->label('Pengaturan Akun')
+                    ->url(fn () => \App\Filament\Pages\AccountSettings::getUrl())
+                    ->icon('heroicon-o-user-circle'),
+                MenuItem::make()
                     ->label('Lihat Website Publik')
                     ->url(fn () => route('home'))
                     ->icon('heroicon-o-arrow-top-right-on-square')
@@ -90,6 +95,14 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Tampilan & Konten Website')->icon('heroicon-o-paint-brush'),
                 NavigationGroup::make('Konfigurasi & Pengguna')->icon('heroicon-o-cog-6-tooth'),
                 NavigationGroup::make('Developer & Maintenance')->icon('heroicon-o-cpu-chip'),
+            ])
+            ->navigationItems([
+                NavigationItem::make('Generator SPT & SPPD')
+                    ->url(fn () => route('surat.index'))
+                    ->icon('heroicon-o-document-text')
+                    ->group('Pusat Dokumen & E-Library')
+                    ->sort(6)
+                    ->visible(fn () => auth()->user()?->hasAnyRole(['Super Admin', 'Admin Web']) ?? false),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')

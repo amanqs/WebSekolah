@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->trustProxies(at: '*');
+        $middleware->alias([
+            'surat.admin' => \App\Http\Middleware\EnsureSuratAdminAccess::class,
+        ]);
         $middleware->web(append: [
             // Custom middleware can be appended here
         ]);

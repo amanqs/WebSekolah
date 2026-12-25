@@ -12,6 +12,7 @@ use App\Http\Controllers\LpjController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\PpdbController;
+use App\Http\Controllers\SuratController;
 use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,9 +47,16 @@ Route::get('/unduhan/{slug}/download', [DownloadController::class, 'download'])-
 Route::get('/lpj', [LpjController::class, 'index'])->name('lpj.index');
 Route::get('/lpj/{slug}/download', [LpjController::class, 'download'])->name('lpj.download');
 
-// Buku Nonteks Pelajaran (Pengayaan & Literasi)
+// E-Book & Modul Literasi Pelajaran
 Route::get('/buku-non-teks', [BukuNonTeksController::class, 'index'])->name('buku-non-teks.index');
 Route::get('/buku-non-teks/{slug}/download', [BukuNonTeksController::class, 'download'])->name('buku-non-teks.download');
+Route::get('/ebook', [BukuNonTeksController::class, 'index'])->name('ebook.index');
+Route::get('/e-book', [BukuNonTeksController::class, 'index']);
+Route::get('/ebook/{slug}/download', [BukuNonTeksController::class, 'download'])->name('ebook.download');
+
+// Perpustakaan Digital: Katalog, Buku Tamu Kunjungan & Cek Peminjaman
+Route::get('/perpustakaan', [\App\Http\Controllers\PerpustakaanController::class, 'index'])->name('perpustakaan.index');
+Route::post('/perpustakaan/kunjungan', [\App\Http\Controllers\PerpustakaanController::class, 'storeKunjungan'])->name('perpustakaan.kunjungan.store');
 
 // Contact & Location
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact');
@@ -59,6 +67,38 @@ Route::get('/ppdb/{registrationNumber}/cetak-kartu', [PpdbController::class, 'pr
 
 // Graduation / Kelulusan NISN Check Module
 Route::get('/kelulusan', [GraduationController::class, 'index'])->name('kelulusan.index');
+
+// Generator Surat Tugas (SPT) & SPPD (Admin Authenticated)
+Route::prefix('surat')->name('surat.')->middleware(['surat.admin'])->group(function () {
+    Route::get('/', [SuratController::class, 'index'])->name('index');
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/init', [SuratController::class, 'init'])->name('init');
+        Route::get('/suggest-numbers', [SuratController::class, 'suggestNumbersEndpoint'])->name('suggest-numbers');
+
+        Route::post('/pegawai', [SuratController::class, 'storePegawai'])->name('pegawai.store');
+        Route::put('/pegawai/{id}', [SuratController::class, 'updatePegawai'])->name('pegawai.update');
+        Route::delete('/pegawai/{id}', [SuratController::class, 'destroyPegawai'])->name('pegawai.destroy');
+        Route::get('/pegawai/export', [SuratController::class, 'exportPegawaiCsv'])->name('pegawai.export');
+        Route::post('/pegawai/import', [SuratController::class, 'importPegawaiCsv'])->name('pegawai.import');
+        Route::post('/pegawai/sync-teachers', [SuratController::class, 'syncTeachers'])->name('pegawai.sync-teachers');
+
+        Route::post('/presets', [SuratController::class, 'storePreset'])->name('presets.store');
+        Route::delete('/presets/{id}', [SuratController::class, 'destroyPreset'])->name('presets.destroy');
+
+        Route::put('/pengaturan', [SuratController::class, 'updatePengaturan'])->name('pengaturan.update');
+        Route::post('/ai/test', [SuratController::class, 'testAiConnection'])->middleware('throttle:30,1')->name('ai.test');
+        Route::post('/ai/draft', [SuratController::class, 'generateAiDraft'])->middleware('throttle:30,1')->name('ai.draft');
+        Route::post('/ai/refine', [SuratController::class, 'refineAiText'])->middleware('throttle:30,1')->name('ai.refine');
+        Route::post('/nomor', [SuratController::class, 'storeNomor'])->name('nomor.store');
+        Route::post('/nomor/{id}/toggle', [SuratController::class, 'toggleNomor'])->name('nomor.toggle');
+        Route::put('/nomor/{id}', [SuratController::class, 'updateNomor'])->name('nomor.update');
+        Route::delete('/nomor/{id}', [SuratController::class, 'destroyNomor'])->name('nomor.destroy');
+        Route::post('/generate', [SuratController::class, 'generate'])->name('generate');
+        Route::get('/download/{filename}', [SuratController::class, 'download'])->name('download');
+        Route::get('/download-zip', [SuratController::class, 'downloadZip'])->name('download-zip');
+        Route::delete('/riwayat/{id}', [SuratController::class, 'destroyRiwayat'])->name('riwayat.destroy');
+    });
+});
 
 // Dynamic XML Sitemap for Google Search Indexing
 Route::get('/sitemap.xml', function () {
@@ -78,6 +118,7 @@ Route::get('/sitemap.xml', function () {
         ['loc' => url('/unduhan'), 'priority' => '0.7', 'changefreq' => 'weekly'],
         ['loc' => url('/lpj'), 'priority' => '0.7', 'changefreq' => 'monthly'],
         ['loc' => url('/buku-non-teks'), 'priority' => '0.7', 'changefreq' => 'monthly'],
+        ['loc' => url('/perpustakaan'), 'priority' => '0.8', 'changefreq' => 'weekly'],
         ['loc' => url('/kontak'), 'priority' => '0.6', 'changefreq' => 'monthly'],
         ['loc' => url('/ppdb'), 'priority' => '0.9', 'changefreq' => 'weekly'],
         ['loc' => url('/kelulusan'), 'priority' => '0.8', 'changefreq' => 'monthly'],

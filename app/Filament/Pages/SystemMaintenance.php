@@ -187,7 +187,21 @@ class SystemMaintenance extends Page
     public function optimizeCache(): void
     {
         try {
+            $driver = (string) config('database.default', 'mysql');
+            $expectedDb = (string) config("database.connections.{$driver}.database", '');
+            $expectedUser = (string) config("database.connections.{$driver}.username", '');
+            $expectedUrl = (string) config('app.url', '');
+
             Artisan::call('config:cache');
+
+            $cachedConfigPath = $this->cachedConfigPath();
+            if (!static::validateCachedConfig($cachedConfigPath, $driver, $expectedDb, $expectedUser, $expectedUrl)) {
+                Artisan::call('config:clear');
+                throw new \RuntimeException(
+                    'Cache konfigurasi mengarah ke database/URL yang berbeda dari konfigurasi aktif (misalnya karena adanya file .env.' . app()->environment() . '). Cache dibatalkan otomatis agar website tetap normal.'
+                );
+            }
+
             Artisan::call('route:cache');
             Artisan::call('view:cache');
 
@@ -203,6 +217,44 @@ class SystemMaintenance extends Page
                 ->danger()
                 ->send();
         }
+    }
+
+    protected function cachedConfigPath(): string
+    {
+        return app()->getCachedConfigPath();
+    }
+
+    public static function validateCachedConfig(
+        string $cachedConfigPath,
+        string $driver,
+        string $expectedDb,
+        string $expectedUser,
+        string $expectedUrl = ''
+    ): bool {
+        if (!is_file($cachedConfigPath)) {
+            return true;
+        }
+
+        $cached = @include $cachedConfigPath;
+        if (!is_array($cached)) {
+            return false;
+        }
+
+        $cachedDriver = (string) ($cached['database']['default'] ?? '');
+        $cachedDb = (string) ($cached['database']['connections'][$driver]['database'] ?? '');
+        $cachedUser = (string) ($cached['database']['connections'][$driver]['username'] ?? '');
+        $cachedUrl = rtrim((string) ($cached['app']['url'] ?? ''), '/');
+        $cleanExpectedUrl = rtrim($expectedUrl, '/');
+
+        if ($cachedDriver !== $driver || $cachedDb !== $expectedDb || $cachedUser !== $expectedUser) {
+            return false;
+        }
+
+        if ($cleanExpectedUrl !== '' && $cachedUrl !== $cleanExpectedUrl) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

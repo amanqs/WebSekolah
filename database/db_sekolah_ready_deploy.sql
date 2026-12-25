@@ -26,6 +26,7 @@ CREATE TABLE `agendas` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `start_date` date NOT NULL,
   `end_date` date DEFAULT NULL,
   `time` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -61,16 +62,21 @@ CREATE TABLE `buku_non_teks` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `category_id` bigint unsigned DEFAULT NULL,
   `category` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Buku Pengayaan Pengetahuan',
   `author` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `publisher` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `published_year` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `isbn` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `cover_image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `file_extension` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pdf',
-  `file_size` bigint unsigned NOT NULL DEFAULT '0',
+  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `file_extension` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT 'pdf',
+  `file_size` bigint unsigned DEFAULT '0',
   `download_count` int unsigned NOT NULL DEFAULT '0',
+  `stok` int unsigned NOT NULL DEFAULT '1',
+  `stok_tersedia` int unsigned NOT NULL DEFAULT '1',
+  `lokasi_rak` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `synopsis` text COLLATE utf8mb4_unicode_ci,
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT NULL,
@@ -149,6 +155,7 @@ CREATE TABLE `categories` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -178,6 +185,7 @@ CREATE TABLE `downloads` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `category` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `file_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `file_extension` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pdf',
@@ -213,6 +221,7 @@ CREATE TABLE `extracurriculars` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `coach` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `schedule` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` text COLLATE utf8mb4_unicode_ci,
@@ -324,7 +333,7 @@ CREATE TABLE `galleries` (
 
 LOCK TABLES `galleries` WRITE;
 /*!40000 ALTER TABLE `galleries` DISABLE KEYS */;
-INSERT INTO `galleries` VALUES (1,'Upacara Peringatan Hari Pendidikan Nasional','photo','Kegiatan Resmi','gallery/glRFNB6eb1FlwDARo8TBQyF5KZHlzkUm8CohM7m7.jpg',NULL,'Khidmat upacara pengibaran bendera merah putih dengan pakaian adat nusantara.',1,1,'2026-10-29 13:26:57','2026-11-02 04:47:51'),(2,'Pameran Karya Inovasi Sains & Teknologi Siswa','photo','Karya Siswa','gallery/MvhNeqKJRPtz7I88nB8nlDZ9wRQ9Y2mg7KTPtVPB.webp',NULL,'Demonstrasi proyek teknologi ramah lingkungan dan robot otomatisasi.',1,2,'2026-10-29 13:26:57','2026-11-02 04:49:40'),(3,'Profil Singkat & Tur Virtual Kampus Sekolah','video','Video Profil',NULL,'https://youtu.be/_oPydAB6Ec0?si=j2PAAMCqph2tdgkC','Jelajahi setiap sudut fasilitas belajar dan aktivitas siswa melalui video tur.',1,3,'2026-10-29 13:26:57','2026-11-02 04:50:41');
+INSERT INTO `galleries` VALUES (1,'Upacara Peringatan Hari Pendidikan Nasional','photo','Kegiatan Resmi','gallery/gallery_sample_1.jpg',NULL,'Khidmat upacara pengibaran bendera merah putih dengan pakaian adat nusantara.',1,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(2,'Pameran Karya Inovasi & Hasil Siswa','photo','Karya Siswa','gallery/gallery_sample_2.jpg',NULL,'Demonstrasi produk vokasional dan kreativitas hasil karya peserta didik.',1,2,'2026-10-29 13:26:57','2026-10-29 13:26:57');
 /*!40000 ALTER TABLE `galleries` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -394,7 +403,7 @@ CREATE TABLE `hero_slides` (
 
 LOCK TABLES `hero_slides` WRITE;
 /*!40000 ALTER TABLE `hero_slides` DISABLE KEYS */;
-INSERT INTO `hero_slides` VALUES (1,'Mewujudkan Generasi Emas Berkarakter dan Berprestasi Dunia','Pendidikan berstandar unggul dengan fasilitas modern, pengajar berkompeten, dan kurikulum adaptif masa depan.','hero-slides/Kw56Fb7IkjSleOxzIsXz5KFk7UPpHNfi2QfHm7xb.jpg','Daftar PPDB Online','/ppdb','Jelajahi Profil','/halaman/visi-dan-misi',1,1,'2026-10-29 13:26:56','2026-11-02 04:45:29'),(2,'Inovasi Sains, Seni, dan Prestasi Olahraga Tanpa Batas','Dukung potensi setiap anak melalui lebih dari 20 cabang ekstrakurikuler dan laboratorium terakreditasi.','hero-slides/0XmDx5rWrvNhWDmYJkEKOfxOZVkRDV3TWAzWNWtC.jpg','Lihat Ekstrakurikuler','/#ekskul',NULL,NULL,2,1,'2026-10-29 13:26:56','2026-11-02 04:45:50');
+INSERT INTO `hero_slides` VALUES (1,'Mewujudkan Generasi Mandiri, Berkarakter & Berprestasi','Pendidikan unggul ramah anak dengan fasilitas modern, pengajar berdedikasi, dan kurikulum adaptif masa depan.','hero-slides/slide1.jpg','Daftar PPDB Online','/ppdb','Jelajahi Profil','/halaman/visi-dan-misi',1,1,'2026-10-29 13:26:56','2026-10-29 13:26:56'),(2,'Pendidikan Inklusif dan Keterampilan Vokasional Terpadu','Mendukung potensi setiap anak melalui pelatihan vokasional, ekstrakurikuler, dan bimbingan kepribadian berkesinambungan.','hero-slides/slide2.jpg','Informasi Sekolah','/halaman/visi-dan-misi','Hubungi Kami','/kontak',2,1,'2026-10-29 13:26:56','2026-10-29 13:26:56');
 /*!40000 ALTER TABLE `hero_slides` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -469,12 +478,16 @@ CREATE TABLE `lpjs` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `category` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Dana BOS / BOSP',
   `fiscal_year` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `file_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `file_extension` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pdf',
   `file_size` bigint unsigned NOT NULL DEFAULT '0',
   `download_count` int unsigned NOT NULL DEFAULT '0',
+  `stok` int unsigned NOT NULL DEFAULT '1',
+  `stok_tersedia` int unsigned NOT NULL DEFAULT '1',
+  `lokasi_rak` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `description` text COLLATE utf8mb4_unicode_ci,
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT NULL,
@@ -557,7 +570,7 @@ CREATE TABLE `migrations` (
 
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
-INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2024_01_01_000003_create_permission_tables',2),(5,'2024_01_01_000004_create_settings_table',2),(6,'2024_01_01_000005_create_navigations_table',2),(7,'2024_01_01_000006_create_posts_categories_tags_tables',2),(8,'2024_01_01_000007_create_teachers_table',2),(9,'2024_01_01_000008_create_extracurriculars_table',2),(10,'2024_01_01_000009_create_galleries_table',2),(11,'2024_01_01_000010_create_downloads_table',2),(12,'2024_01_01_000011_create_agendas_table',2),(13,'2024_01_01_000012_create_hero_slides_table',2),(14,'2024_01_01_000013_create_testimonials_faqs_pages_tables',2),(15,'2024_01_01_000014_create_ppdb_registrations_table',2),(16,'2024_01_01_000015_create_graduations_table',2),(17,'2024_01_01_999999_create_general_settings',2),(18,'2026_10_29_202815_create_media_table',3),(19,'2026_11_02_110000_create_lpj_and_buku_non_teks_tables',4),(20,'2026_11_03_000000_add_accreditation_and_stats_to_general_settings',5);
+INSERT INTO `migrations` VALUES (1,'0001_01_01_000000_create_users_table',1),(2,'0001_01_01_000001_create_cache_table',1),(3,'0001_01_01_000002_create_jobs_table',1),(4,'2024_01_01_000003_create_permission_tables',2),(5,'2024_01_01_000004_create_settings_table',2),(6,'2024_01_01_000005_create_navigations_table',2),(7,'2024_01_01_000006_create_posts_categories_tags_tables',2),(8,'2024_01_01_000007_create_teachers_table',2),(9,'2024_01_01_000008_create_extracurriculars_table',2),(10,'2024_01_01_000009_create_galleries_table',2),(11,'2024_01_01_000010_create_downloads_table',2),(12,'2024_01_01_000011_create_agendas_table',2),(13,'2024_01_01_000012_create_hero_slides_table',2),(14,'2024_01_01_000013_create_testimonials_faqs_pages_tables',2),(15,'2024_01_01_000014_create_ppdb_registrations_table',2),(16,'2024_01_01_000015_create_graduations_table',2),(17,'2024_01_01_999999_create_general_settings',2),(18,'2026_10_29_202815_create_media_table',3),(19,'2026_11_02_110000_create_lpj_and_buku_non_teks_tables',4),(20,'2026_11_03_000000_add_accreditation_and_stats_to_general_settings',5),(21,'2026_11_23_090000_create_peminjaman_and_kunjungan_perpus_tables',6),(22,'2026_11_23_100000_create_ebook_categories_table',7);
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -645,7 +658,7 @@ CREATE TABLE `navigations` (
 
 LOCK TABLES `navigations` WRITE;
 /*!40000 ALTER TABLE `navigations` DISABLE KEYS */;
-INSERT INTO `navigations` VALUES (17,NULL,'Profil Sekolah',NULL,NULL,'_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(18,17,'Sejarah Sekolah','/halaman/sejarah-sekolah',NULL,'_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(19,17,'Visi & Misi','/halaman/visi-dan-misi',NULL,'_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(20,17,'Fasilitas Kampus','/halaman/fasilitas-kampus',NULL,'_self','header',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(21,17,'Tata Tertib','/halaman/tata-tertib-sekolah',NULL,'_self','header',4,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(22,17,'Guru & Staf',NULL,'teachers.index','_self','header',5,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(23,NULL,'Kesiswaan',NULL,NULL,'_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(24,23,'Ekstrakurikuler',NULL,'extracurriculars.index','_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(25,23,'Agenda & Kegiatan',NULL,'agenda.index','_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(26,23,'Galeri Foto & Video',NULL,'gallery.index','_self','header',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(27,NULL,'Informasi',NULL,NULL,'_self','header',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(28,27,'Warta & Berita',NULL,'posts.index','_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(29,27,'Pusat Unduhan Dokumen',NULL,'downloads.index','_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(30,NULL,'Kontak',NULL,'contact','_self','header',4,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(31,NULL,'Visi & Misi','/halaman/visi-dan-misi',NULL,'_self','footer',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(32,NULL,'Fasilitas Kampus','/halaman/fasilitas-kampus',NULL,'_self','footer',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(33,NULL,'Tata Tertib Siswa','/halaman/tata-tertib-sekolah',NULL,'_self','footer',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(34,NULL,'Kebijakan Privasi','#',NULL,'_self','footer',4,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(35,27,'Laporan LPJ','/lpj','lpj.index','_self','header',3,1,'2026-11-02 04:17:32','2026-11-02 04:17:32'),(36,27,'Buku Nonteks','/buku-non-teks','buku-non-teks.index','_self','header',4,1,'2026-11-02 04:17:32','2026-11-02 04:17:32');
+INSERT INTO `navigations` VALUES (17,NULL,'Profil Sekolah',NULL,NULL,'_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(18,17,'Sejarah Sekolah','/halaman/sejarah-sekolah',NULL,'_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(19,17,'Visi & Misi','/halaman/visi-dan-misi',NULL,'_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(20,17,'Fasilitas Kampus','/halaman/fasilitas-kampus',NULL,'_self','header',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(21,17,'Tata Tertib','/halaman/tata-tertib-sekolah',NULL,'_self','header',4,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(22,17,'Guru & Staf',NULL,'teachers.index','_self','header',5,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(23,NULL,'Kesiswaan',NULL,NULL,'_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(24,23,'Ekstrakurikuler',NULL,'extracurriculars.index','_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(25,23,'Agenda & Kegiatan',NULL,'agenda.index','_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(26,23,'Galeri Foto & Video',NULL,'gallery.index','_self','header',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(27,NULL,'Informasi',NULL,NULL,'_self','header',4,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(28,27,'Warta & Berita',NULL,'posts.index','_self','header',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(29,27,'Pusat Unduhan Dokumen',NULL,'downloads.index','_self','header',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(30,NULL,'Kontak',NULL,'contact','_self','header',5,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(31,NULL,'Visi & Misi','/halaman/visi-dan-misi',NULL,'_self','footer',1,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(32,NULL,'Fasilitas Kampus','/halaman/fasilitas-kampus',NULL,'_self','footer',2,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(33,NULL,'Tata Tertib Siswa','/halaman/tata-tertib-sekolah',NULL,'_self','footer',3,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(34,NULL,'Kebijakan Privasi','#',NULL,'_self','footer',4,1,'2026-10-29 16:34:21','2026-10-29 16:34:21'),(35,27,'Laporan LPJ','/lpj','lpj.index','_self','header',3,1,'2026-11-02 04:17:32','2026-11-02 04:17:32'),(36,27,'Buku Nonteks','/buku-non-teks','buku-non-teks.index','_self','header',4,0,'2026-11-02 04:17:32','2026-11-02 04:17:32'),(37,NULL,'Perpustakaan',NULL,NULL,'_self','header',3,1,'2026-11-23 08:49:00','2026-11-23 08:49:00'),(38,37,'Portal E-Perpustakaan','/perpustakaan',NULL,'_self','header',1,1,'2026-11-23 08:49:00','2026-11-23 08:49:00'),(39,37,'Koleksi E-Book','/buku-non-teks',NULL,'_self','header',2,1,'2026-11-23 08:49:00','2026-11-23 08:49:00'),(40,37,'Buku Tamu Kunjungan','/perpustakaan#buku-tamu',NULL,'_self','header',3,1,'2026-11-23 08:49:00','2026-11-23 08:49:00'),(41,37,'Cek Peminjaman Buku','/perpustakaan#cek-pinjam',NULL,'_self','header',4,1,'2026-11-23 08:49:00','2026-11-23 08:49:00');
 /*!40000 ALTER TABLE `navigations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -660,6 +673,7 @@ CREATE TABLE `pages` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `content` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
   `banner_image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `meta_title` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -775,6 +789,7 @@ CREATE TABLE `posts` (
   `category_id` bigint unsigned DEFAULT NULL,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `excerpt` text COLLATE utf8mb4_unicode_ci,
   `content` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
   `featured_image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -800,7 +815,7 @@ CREATE TABLE `posts` (
 
 LOCK TABLES `posts` WRITE;
 /*!40000 ALTER TABLE `posts` DISABLE KEYS */;
-INSERT INTO `posts` VALUES (1,1,1,'Siswa SLB Negeri Grobogan Raih Medali Emas Olimpiade Sains Nasional (OSN) 2026','siswa-slb-negeri-grobogan-raih-medali-emas-olimpiade-sains-nasional-osn-2026','Kabar membanggakan datang dari ananda Muhammad Farhan yang sukses mempersembahkan medali emas bidang Fisika pada ajang OSN tingkat Nasional.','<p>Prestasi gemilang kembali ditorehkan oleh siswa kami dalam ajang Olimpiade Sains Nasional (OSN) tahun 2026. Muhammad Farhan, siswa kelas XI MIPA 1, berhasil menyabet medali emas dalam kompetisi bergengsi bidang Fisika setelah melalui seleksi ketat dari tingkat kota hingga nasional.</p><p>Kepala Sekolah menyampaikan apresiasi setinggi-tingginya kepada ananda Farhan serta guru pembina olimpiade sains yang telah gigih mendampingi selama masa karantina dan pelatihan intensif.</p>','posts/MsTdgv2zioe8sywljGQrs8BlTIZOhupXxMqnwZcv.jpg',227,1,'2026-10-27 13:26:56','Siswa SMA Negeri 1 Raih Medali Emas Olimpiade Sains Nasional (OSN) 2026','Kabar membanggakan datang dari ananda Muhammad Farhan yang sukses mempersembahkan medali emas bidang Fisika pada ajang OSN tingkat Nasional.','2026-10-29 13:26:56','2026-11-03 03:50:09'),(2,1,3,'Sosialisasi Pendaftaran Peserta Didik Baru (PPDB) Tahun Ajaran 2026/2027','sosialisasi-pendaftaran-ppdb-2026','Pendaftaran PPDB resmi dibuka daring. Simak syarat administrasi, alur pendaftaran, dan jadwal penting berikut.','<p>Panitia Penerimaan Peserta Didik Baru (PPDB) mengumumkan bahwa pendaftaran untuk tahun ajaran baru telah resmi dibuka secara online melalui portal website sekolah.</p><p>Calon siswa dapat mengisi formulir multi-step dan mengunggah berkas persyaratan tanpa perlu mengantre fisik di sekolah pada tahap pendaftaran awal.</p>',NULL,389,1,'2026-10-24 13:26:56','Sosialisasi Pendaftaran Peserta Didik Baru (PPDB) Tahun Ajaran 2026/2027','Pendaftaran PPDB resmi dibuka daring. Simak syarat administrasi, alur pendaftaran, dan jadwal penting berikut.','2026-10-29 13:26:56','2026-10-29 13:26:56'),(3,1,2,'Workshop Pembelajaran Berbasis AI dan Penguatan Literasi Digital Siswa','workshop-ai-dan-literasi-digital','Pelatihan literasi kecerdasan buatan etis diselenggarakan untuk membekali siswa dengan keterampilan teknologi abad 21.','<p>Dalam rangka menyiapkan generasi masa depan yang melek teknologi, sekolah mengadakan lokakarya komprehensif mengenai pemanfaatan AI secara bertanggung jawab untuk riset dan kreativitas belajar siswa.</p>',NULL,89,1,'2026-10-21 13:26:57','Workshop Pembelajaran Berbasis AI dan Penguatan Literasi Digital Siswa','Pelatihan literasi kecerdasan buatan etis diselenggarakan untuk membekali siswa dengan keterampilan teknologi abad 21.','2026-10-29 13:26:57','2026-11-02 04:55:09');
+INSERT INTO `posts` VALUES (1,1,1,'Siswa Berprestasi Raih Medali Emas Olimpiade Sains Nasional (OSN) 2026','siswa-berprestasi-raih-medali-emas-olimpiade-sains-nasional-osn-2026','Kabar membanggakan datang dari ananda Muhammad Farhan yang sukses mempersembahkan medali emas bidang Fisika pada ajang OSN tingkat Nasional.','<p>Prestasi gemilang kembali ditorehkan oleh siswa kami dalam ajang Olimpiade Sains Nasional (OSN) tahun 2026. Muhammad Farhan berhasil menyabet medali emas dalam kompetisi bergengsi tingkat nasional.</p><p>Pihak sekolah mengapresiasi kerja keras siswa dan guru pembimbing yang telah mencurahkan waktu dan dedikasi terbaik mereka.</p>','posts/post_sample_1.jpg','published','2026-10-29 13:26:57',1,0,150,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(2,1,1,'Peringatan Hari Guru Nasional Berlangsung Khidmat dan Semarak','peringatan-hari-guru-nasional-berlangsung-khidmat-dan-semarak','Seluruh warga sekolah memperingati Hari Guru Nasional dengan penuh antusiasme dan apresiasi atas dedikasi pendidik.','<p>Peringatan Hari Guru Nasional tahun ini dirayakan dengan penuh sukacita oleh seluruh dewan guru, staf tata usaha, dan peserta didik. Acara diawali dengan upacara bendera khusus di mana para guru bertindak sebagai petugas upacara.</p><p>Acara diakhiri dengan persembahan seni tari dan puisi persembahan dari peserta didik sebagai wujud terima kasih.</p>','posts/post_sample_2.jpg','published','2026-10-30 09:00:00',0,0,95,'2026-10-30 09:00:00','2026-10-30 09:00:00');
 /*!40000 ALTER TABLE `posts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -967,7 +982,7 @@ CREATE TABLE `settings` (
 
 LOCK TABLES `settings` WRITE;
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
-INSERT INTO `settings` VALUES (1,'general','school_name',0,'\"SLB Negeri Grobogan\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(2,'general','npsn',0,'\"20361280\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(3,'general','school_level',0,'\"SLB\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(4,'general','tagline',0,'\"Terwujudnya Peserta Didik yang Beriman, Mandiri, Terampil, dan Berakhlak Mulia\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(5,'general','principal_name',0,'\"Sudarni, S.Pd\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(6,'general','principal_nip',0,'\"19710000000000\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(7,'general','principal_speech',0,'\"<p>Selamat datang di situs resmi SLB Negeri Grobogan. Kami berkomitmen untuk menyelenggarakan pendidikan berkualitas tinggi yang mengedepankan pembinaan karakter, kecerdasan intelektual, serta keterampilan abad 21.</p><p>Melalui portal ini, kami berharap dapat memberikan kemudahan akses informasi bagi seluruh peserta didik, wali murid, alumni, dan masyarakat luas.</p>\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(8,'general','principal_photo',0,'null','2026-10-29 13:26:47','2026-11-03 03:51:35'),(9,'general','logo_light',0,'\"branding/logo_slb_transparent.png\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(10,'general','logo_dark',0,'\"branding/logo_slb_transparent.png\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(11,'general','favicon',0,'\"branding/logo_slb_transparent.png\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(12,'general','primary_color',0,'\"#1E3A8A\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(13,'general','secondary_color',0,'\"#0284C7\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(14,'general','accent_color',0,'\"#F59E0B\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(15,'general','address',0,'\"Jl. Pendidikan Karakter No. 100 Jakarta\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(16,'general','phone',0,'\"(021) 7890123\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(17,'general','whatsapp',0,'\"6281234567890\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(18,'general','email',0,'\"info@sekolah.sch.id\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(19,'general','maps_embed',0,'\"<iframe src=\\\"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15837.190495549155!2d110.77184695000001!3d-7.0914579!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e70bd2d9ec1ce41%3A0xbd654b0ee9f8a974!2sSLB%20Negeri%20Grobogan!5e0!3m2!1sid!2sid!4v1793370079065!5m2!1sid!2sid\\\" width=\\\"600\\\" height=\\\"450\\\" style=\\\"border:0;\\\" allowfullscreen=\\\"\\\" loading=\\\"lazy\\\" referrerpolicy=\\\"strict-origin-when-cross-origin\\\"></iframe>\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(20,'general','facebook_url',0,'\"https://facebook.com/slbngrobogan\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(21,'general','instagram_url',0,'\"https://instagram.com/slbngrobogan\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(22,'general','youtube_url',0,'\"https://youtube.com/@slbngrobogan2842\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(23,'general','tiktok_url',0,'\"https://tiktok.com/@slbngrobogan\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(24,'general','enable_hero_slider',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(25,'general','enable_principal_speech',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(26,'general','enable_school_stats',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(27,'general','enable_latest_posts',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(28,'general','enable_extracurriculars',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(29,'general','enable_gallery',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(30,'general','enable_testimonials',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(31,'general','enable_faq',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(32,'general','ppdb_is_active',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(33,'general','ppdb_academic_year',0,'\"2026/2027\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(34,'general','ppdb_start_date',0,'\"2026-05-01\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(35,'general','ppdb_end_date',0,'\"2026-07-15\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(36,'general','ppdb_announcement',0,'\"Pendaftaran PPDB Jalur Zonasi, Afirmasi, dan Prestasi telah dibuka!\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(37,'general','graduation_is_active',0,'true','2026-10-29 13:26:47','2026-11-03 03:51:35'),(38,'general','graduation_academic_year',0,'\"2025/2026\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(39,'general','graduation_announcement_datetime',0,'\"2026-05-05 10:00:00\"','2026-10-29 13:26:47','2026-11-03 03:51:35'),(2068,'general','accreditation',0,'\"A (Unggul)\"','2026-11-03 02:05:10','2026-11-03 03:51:35'),(2069,'general','accreditation_body',0,'\"BAN-S/M\"','2026-11-03 02:05:10','2026-11-03 03:51:35'),(2070,'general','curriculum',0,'\"Kurikulum Merdeka\"','2026-11-03 02:05:10','2026-11-03 03:51:35'),(2071,'general','total_students',0,'159','2026-11-03 02:05:10','2026-11-03 03:51:35'),(2072,'general','total_teachers',0,'26','2026-11-03 02:05:10','2026-11-03 03:51:35'),(2073,'general','total_classes',0,'32','2026-11-03 02:05:10','2026-11-03 03:51:35'),(2074,'general','total_alumni',0,'500','2026-11-03 02:05:10','2026-11-03 03:51:35');
+INSERT INTO `settings` VALUES (1,'general','school_name',0,'"Nama Sekolah"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2,'general','npsn',0,'"12345678"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(3,'general','school_level',0,'"SLB"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(4,'general','tagline',0,'"Mewujudkan Peserta Didik yang Beriman, Mandiri, Terampil, dan Berakhlak Mulia"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(5,'general','principal_name',0,'"Drs. H. Ahmad Fauzi, M.Pd"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(6,'general','principal_nip',0,'"19800101 200501 1 001"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(7,'general','principal_speech',0,'"<p>Selamat datang di situs resmi sekolah kami. Kami berkomitmen untuk menyelenggarakan pendidikan berkualitas yang mengedepankan pembinaan karakter, kemandirian, serta keterampilan hidup peserta didik.</p><p>Melalui portal ini, kami berharap dapat memberikan kemudahan akses informasi bagi seluruh peserta didik, wali murid, alumni, dan masyarakat luas.</p>"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(8,'general','principal_photo',0,'"principal/principal_sample.jpg"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(9,'general','logo_light',0,'"branding/logo_school.png"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(10,'general','logo_dark',0,'"branding/logo_school.png"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(11,'general','favicon',0,'"branding/favicon.png"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(12,'general','primary_color',0,'"#1E3A8A"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(13,'general','secondary_color',0,'"#0284C7"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(14,'general','accent_color',0,'"#F59E0B"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(15,'general','address',0,'"Jl. Pendidikan No. 123, Kota Anda, Indonesia"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(16,'general','phone',0,'"(021) 1234567"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(17,'general','whatsapp',0,'"6281234567890"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(18,'general','email',0,'"info@sekolah.sch.id"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(19,'general','maps_embed',0,'""','2026-10-29 13:26:47','2026-10-29 13:26:47'),(20,'general','facebook_url',0,'"https://facebook.com"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(21,'general','instagram_url',0,'"https://instagram.com"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(22,'general','youtube_url',0,'"https://youtube.com"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(23,'general','tiktok_url',0,'"https://tiktok.com"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(24,'general','enable_hero_slider',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(25,'general','enable_principal_speech',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(26,'general','enable_school_stats',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(27,'general','enable_latest_posts',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(28,'general','enable_extracurriculars',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(29,'general','enable_gallery',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(30,'general','enable_testimonials',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(31,'general','enable_faq',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(32,'general','ppdb_is_active',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(33,'general','ppdb_academic_year',0,'"2026/2027"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(34,'general','ppdb_start_date',0,'"2026-05-01"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(35,'general','ppdb_end_date',0,'"2026-07-15"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(36,'general','ppdb_announcement',0,'"Pendaftaran PPDB Jalur Zonasi, Afirmasi, dan Prestasi telah dibuka!"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(37,'general','graduation_is_active',0,'true','2026-10-29 13:26:47','2026-10-29 13:26:47'),(38,'general','graduation_academic_year',0,'"2025/2026"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(39,'general','graduation_announcement_datetime',0,'"2026-05-05 10:00:00"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2068,'general','accreditation',0,'"A (Unggul)"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2069,'general','accreditation_body',0,'"BAN-S/M"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2070,'general','curriculum',0,'"Kurikulum Merdeka"','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2071,'general','total_students',0,'150','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2072,'general','total_teachers',0,'24','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2073,'general','total_classes',0,'18','2026-10-29 13:26:47','2026-10-29 13:26:47'),(2074,'general','total_alumni',0,'450','2026-10-29 13:26:47','2026-10-29 13:26:47');
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -982,6 +997,7 @@ CREATE TABLE `tags` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kode_buku` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -1032,7 +1048,7 @@ CREATE TABLE `teachers` (
 
 LOCK TABLES `teachers` WRITE;
 /*!40000 ALTER TABLE `teachers` DISABLE KEYS */;
-INSERT INTO `teachers` VALUES (1,'Sudarni, S.Pd','197100000000',NULL,'Kepala Sekolah',NULL,'guru','teachers/YUJkjVCf0TYTdDxyNObLOg9xGQs8PGMCXGBgCZE6.jpg','0812345678','email@slbngrobogan.sch.id','Lorem Ipsum',1,1,'2026-10-29 13:26:57','2026-11-02 04:54:25'),(2,'Dra. Hj. Nurjanah, M.Si.','19780210 200301 2 004',NULL,'Wakil Kepala Sekolah (Kurikulum)','Fisika','guru',NULL,NULL,NULL,NULL,2,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(3,'Ahmad Fauzi, S.Pd., Gr.','19890415 201502 1 003',NULL,'Waka Kesiswaan & Pembina OSIS','Matematika Peminatan','guru',NULL,NULL,NULL,NULL,3,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(4,'Rina Kartika, S.Kom.','19921104 201801 2 005',NULL,'Guru Informatika & Laboran AI','Informatika & Pemrograman','guru',NULL,NULL,NULL,NULL,4,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(5,'Bambang Sudrajat, S.Sos.','19840819 200903 1 005',NULL,'Kepala Tata Usaha (TU)',NULL,'tendik',NULL,NULL,NULL,NULL,5,1,'2026-10-29 13:26:57','2026-10-29 13:26:57');
+INSERT INTO `teachers` VALUES (1,'Drs. H. Ahmad Fauzi, M.Pd','19800101 200501 1 001',NULL,'Kepala Sekolah',NULL,'guru','teachers/teacher_1.jpg','081234567890','kepsek@sekolah.sch.id','Berkomitmen membimbing dan mewujudkan potensi peserta didik terbaik.',1,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(2,'Dra. Siti Nurjanah, M.Si.','19820210 200801 2 004',NULL,'Wakil Kepala Sekolah (Kurikulum)','Pendidikan Khusus','guru','teachers/teacher_2.jpg','081234567891','kurikulum@sekolah.sch.id','Mengembangkan kurikulum adaptif ramah disabilitas dan inklusif.',2,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(3,'Budi Santoso, S.Pd.','19890415 201502 1 003',NULL,'Waka Kesiswaan & Pembina OSIS','Keterampilan Vokasional','guru','teachers/teacher_3.jpg','081234567892','kesiswaan@sekolah.sch.id','Membina kemandirian, kedisiplinan, dan kreativitas siswa.',3,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(4,'Ratna Dewi, S.Pd.','19920822 201903 2 007',NULL,'Guru Pembimbing Khusus','Keterampilan & Tata Boga','guru','teachers/teacher_4.jpg','081234567893','ratna@sekolah.sch.id','Membimbing kecakapan hidup dan keterampilan praktis siswa.',4,1,'2026-10-29 13:26:57','2026-10-29 13:26:57');
 /*!40000 ALTER TABLE `teachers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1064,7 +1080,7 @@ CREATE TABLE `testimonials` (
 
 LOCK TABLES `testimonials` WRITE;
 /*!40000 ALTER TABLE `testimonials` DISABLE KEYS */;
-INSERT INTO `testimonials` VALUES (1,'dr. Andika Pratama, Sp.A.','Alumni Angkatan 2012 - Dokter Spesialis Anak RSCM','Dasar disiplin, integritas, dan rasa ingin tahu yang saya dapatkan selama menimba ilmu di sekolah ini menjadi modal utama keberhasilan saya menempuh pendidikan kedokteran.',NULL,5,1,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(2,'Ir. Maya Safitri, M.T.','Alumni Angkatan 2016 - Software Engineer di Tech Unicorn','Fasilitas laboratorium komputer yang sangat memadai dan bimbingan guru yang suportif membuka jalan bagi karir saya di industri teknologi informasi modern.',NULL,5,2,1,'2026-10-29 13:26:57','2026-10-29 13:26:57');
+INSERT INTO `testimonials` VALUES (1,'dr. Andika Pratama, Sp.A.','Alumni Angkatan 2012 - Dokter Spesialis Anak','Dasar disiplin, integritas, dan rasa ingin tahu yang saya dapatkan selama menimba ilmu di sekolah ini menjadi modal utama keberhasilan saya menempuh pendidikan tinggi.',NULL,5,1,1,'2026-10-29 13:26:57','2026-10-29 13:26:57'),(2,'Maya Safitri, S.Kom.','Alumni Angkatan 2016 - Software Engineer','Fasilitas laboratorium komputer yang sangat memadai dan bimbingan guru yang suportif membuka jalan bagi saya berkarier di bidang teknologi.',NULL,5,1,2,'2026-10-29 13:26:57','2026-10-29 13:26:57');
 /*!40000 ALTER TABLE `testimonials` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1099,6 +1115,97 @@ LOCK TABLES `users` WRITE;
 INSERT INTO `users` VALUES (1,'Super Administrator','admin@sekolah.sch.id',NULL,'$2y$04$iJgo2RY37QczQ0JOF4j05uHlztmCqHcvyXFLw/8rUnBgAeG7kF/5S',NULL,'mQiFyNRANDCSdXbMZsbCq3BbQtoAryVxKY1UCRulqqlLksb3vydnTW1WUzYe','2026-10-29 13:26:56','2026-11-03 01:42:03'),(2,'Panitia PPDB','ppdb@sekolah.sch.id',NULL,'$2y$12$wRBe9UZU1ohpNDGU3RYNGuRkzssehD3WYXToJmF2tBdGeW48QEp2e',NULL,NULL,'2026-10-29 13:26:56','2026-10-29 13:26:56'),(3,'Admin Pengelola Web','adminweb@sekolah.sch.id',NULL,'$2y$12$nqSwP9gQP47xuI8chdTNDuoAz9ZsED4aGOdPXmrP5buTJdc6tZGJC',NULL,NULL,'2026-11-03 03:00:53','2026-11-03 03:00:53');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table kunjungan_perpus
+--
+
+DROP TABLE IF EXISTS kunjungan_perpus;
+CREATE TABLE kunjungan_perpus (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  	anggal_kunjungan date NOT NULL,
+  waktu_kunjungan time NOT NULL,
+  
+ama_pengunjung varchar(255) NOT NULL,
+  
+omor_identitas varchar(50) DEFAULT NULL,
+  jenis_pengunjung varchar(30) NOT NULL DEFAULT 'Siswa',
+  kelas_instansi varchar(100) DEFAULT NULL,
+  	ujuan_kunjungan varchar(100) NOT NULL DEFAULT 'Membaca Buku',
+  keperluan text DEFAULT NULL,
+  created_at timestamp NULL DEFAULT NULL,
+  updated_at timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY kunjungan_perpus_tanggal_kunjungan_index (	anggal_kunjungan),
+  KEY kunjungan_perpus_jenis_pengunjung_index (jenis_pengunjung)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Table structure for table peminjaman_bukus
+--
+
+
+--
+-- Table structure for table ebook_categories
+--
+
+DROP TABLE IF EXISTS ebook_categories;
+CREATE TABLE ebook_categories (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  
+ame varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  slug varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  description text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  is_active tinyint(1) NOT NULL DEFAULT 1,
+  order int(11) NOT NULL DEFAULT 0,
+  created_at timestamp NULL DEFAULT NULL,
+  updated_at timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY ebook_categories_slug_unique (slug)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+LOCK TABLES ebook_categories WRITE;
+INSERT INTO ebook_categories VALUES 
+(1,'Buku Pengayaan Pengetahuan','pengayaan-pengetahuan','Buku pengayaan wawasan sains, teknologi, alam, dan sosial umum.',1,1,NOW(),NOW()),
+(2,'Buku Pengayaan Kepribadian','pengayaan-kepribadian','Buku pembentukan akhlak mulia, karakter profil pelajar pancasila, dan empati.',1,2,NOW(),NOW()),
+(3,'Buku Keterampilan & Vokasi','keterampilan-vokasi','Panduan keterampilan tata boga, kriya, desain grafis, dan kemandirian.',1,3,NOW(),NOW()),
+(4,'Buku Cerita & Sastra Siswa','cerita-sastra-siswa','Antologi fiksi, puisi, cerpen inspiratif, dan cerita fabel edukatif.',1,4,NOW(),NOW()),
+(5,'Buku Referensi & Ensiklopedia','referensi-ensiklopedia','Koleksi rujukan ensiklopedia, kamus bergambar, dan atlas flora-fauna.',1,5,NOW(),NOW()),
+(6,'Modul Belajar & Panduan Pendidik','panduan-pendidik','Modul ajar inklusi, adaptasi kurikulum khusus, dan pedoman asesmen guru.',1,6,NOW(),NOW()),
+(7,'Komik & Cerita Bergambar Edukatif','komik-edukatif','Ilustrasi visual menarik yang mudah dipahami peserta didik berkebutuhan khusus.',1,7,NOW(),NOW());
+UNLOCK TABLES;
+
+DROP TABLE IF EXISTS peminjaman_bukus;
+CREATE TABLE peminjaman_bukus (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  kode_transaksi varchar(50) NOT NULL,
+  uku_id bigint(20) unsigned DEFAULT NULL,
+  judul_buku varchar(255) NOT NULL,
+  
+ama_peminjam varchar(255) NOT NULL,
+  
+omor_identitas varchar(50) DEFAULT NULL,
+  jenis_peminjam varchar(30) NOT NULL DEFAULT 'Siswa',
+  kelas_jurusan varchar(100) DEFAULT NULL,
+  
+o_telepon varchar(30) DEFAULT NULL,
+  	anggal_pinjam date NOT NULL,
+  	anggal_jatuh_tempo date NOT NULL,
+  	anggal_kembali date DEFAULT NULL,
+  status varchar(30) NOT NULL DEFAULT 'dipinjam',
+  denda int(10) unsigned NOT NULL DEFAULT 0,
+  catatan text DEFAULT NULL,
+  petugas varchar(255) DEFAULT NULL,
+  created_at timestamp NULL DEFAULT NULL,
+  updated_at timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY peminjaman_bukus_kode_transaksi_unique (kode_transaksi),
+  KEY peminjaman_bukus_buku_id_foreign (uku_id),
+  KEY peminjaman_bukus_status_index (status),
+  KEY peminjaman_bukus_tanggal_pinjam_index (	anggal_pinjam),
+  CONSTRAINT peminjaman_bukus_buku_id_foreign FOREIGN KEY (uku_id) REFERENCES uku_non_teks (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

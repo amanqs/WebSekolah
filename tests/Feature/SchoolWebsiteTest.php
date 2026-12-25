@@ -157,7 +157,7 @@ class SchoolWebsiteTest extends TestCase
         try {
             \Livewire\Livewire::test(\App\Filament\Pages\ManageSchoolSettings::class)
                 ->fillForm([
-                    'school_name' => 'SLB Negeri Grobogan Test',
+                    'school_name' => 'Sekolah Contoh Test',
                     'npsn' => $settings->npsn ?? '20109988',
                     'school_level' => 'SLB',
                     'tagline' => 'Cerdas, Berkarakter, Berakhlak Mulia',
@@ -174,7 +174,7 @@ class SchoolWebsiteTest extends TestCase
                 ->call('save')
                 ->assertHasNoFormErrors();
 
-            $this->assertEquals('SLB Negeri Grobogan Test', app(GeneralSettings::class)->school_name);
+            $this->assertEquals('Sekolah Contoh Test', app(GeneralSettings::class)->school_name);
         } finally {
             $settings->school_name = $originalName;
             $settings->school_level = $originalLevel;

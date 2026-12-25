@@ -4,5 +4,5 @@ Disallow: /admin/*
 Disallow: /livewire/*
 Allow: /
 
-Sitemap: https://slbngrobogan.sch.id/sitemap.xml
+Sitemap: /sitemap.xml
 

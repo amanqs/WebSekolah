@@ -119,7 +119,8 @@
                     <li><a href="{{ route('gallery.index') }}" class="hover:text-white transition">Galeri Foto & Dokumentasi</a></li>
                     <li><a href="{{ route('downloads.index') }}" class="hover:text-white transition">Pusat Unduhan Dokumen</a></li>
                     <li><a href="{{ route('lpj.index') }}" class="hover:text-white transition">Laporan LPJ Sekolah</a></li>
-                    <li><a href="{{ route('buku-non-teks.index') }}" class="hover:text-white transition">Buku Nonteks Pelajaran</a></li>
+                    <li><a href="{{ route('buku-non-teks.index') }}" class="hover:text-white transition">Koleksi E-Book & Literasi</a></li>
+                    <li><a href="{{ route('perpustakaan.index') }}" class="hover:text-white transition">E-Perpustakaan & Kunjungan</a></li>
                     <li><a href="{{ url('/admin') }}" class="hover:text-sky-300 transition text-slate-500">Masuk Panel Admin</a></li>
                 </ul>
             </div>

@@ -80,7 +80,7 @@
                                 <img src="{{ $teacher->photo_url }}"
                                      onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ urlencode($teacher->name) }}&background=1e40af&color=fff&size=256';"
                                      alt="{{ $teacher->name }}"
-                                     class="w-full h-full object-cover">
+                                     class="w-full h-full object-cover object-top">
                             </div>
 
                             <span class="inline-block mb-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $teacher->type === 'guru' ? 'bg-blue-50 text-blue-900' : 'bg-slate-100 text-slate-700' }}">
@@ -129,7 +129,7 @@
                         <img :src="activeTeacher?.photo"
                              x-on:error="$event.target.src='https://ui-avatars.com/api/?name=' + encodeURIComponent(activeTeacher?.name || 'Guru') + '&background=1e40af&color=fff&size=256'"
                              :alt="activeTeacher?.name"
-                             class="w-full h-full object-cover">
+                             class="w-full h-full object-cover object-top">
                     </div>
 
                     <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-blue-50 text-blue-900 mb-2" x-text="activeTeacher?.position"></span>
